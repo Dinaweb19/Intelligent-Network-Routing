@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intelligent Network Routing Simulator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div><div class="eyebrow">NETWORK ENGINEERING LAB</div><h1>Intelligent Network Routing Simulator</h1><p>Dynamic topology · Adaptive routing · Fault recovery · Packet simulation</p></div>
+  <div class="top-actions"><span class="live-dot">SIMULATOR READY</span><button class="btn btn-ghost" id="resetBtn">Reset network</button></div>
+</header>
+<main class="container">
+  <section class="notice"><strong>Simulation mode:</strong> This application models network behavior in software. It does not send real packets or connect to physical routers.</section>
+  <section class="stats-grid" id="statsGrid">
+    <article class="stat-card"><span>Routers / nodes</span><strong id="nodeCount">—</strong><small>Current topology</small></article>
+    <article class="stat-card"><span>Network links</span><strong id="linkCount">—</strong><small id="activeLinkCount">— active</small></article>
+    <article class="stat-card"><span>Simulation runs</span><strong id="runCount">—</strong><small>Saved in local database</small></article>
+    <article class="stat-card"><span>Failed links</span><strong id="failedCount">—</strong><small>Can be restored below</small></article>
+  </section>
+
+  <div class="main-grid">
+    <section class="panel topology-panel">
+      <div class="panel-heading"><div><div class="eyebrow">LIVE TOPOLOGY</div><h2>Network map</h2></div><button class="btn btn-small" id="refreshBtn">Refresh</button></div>
+      <div id="networkMap" class="network-map" aria-label="Network topology visualization"></div>
+      <div class="legend"><span><i class="legend-dot router"></i>Router</span><span><i class="legend-dot server"></i>Server</span><span><i class="legend-dot gateway"></i>Gateway</span><span><i class="legend-line"></i>Active link</span><span><i class="legend-line failed"></i>Failed link</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Link</th><th>Latency</th><th>Bandwidth</th><th>Congestion</th><th>Loss</th><th>Status</th><th>Actions</th></tr></thead><tbody id="linksTable"></tbody></table></div>
+    </section>
+
+    <aside class="panel control-panel">
+      <div class="eyebrow">ROUTE ENGINE</div><h2>Find a route</h2>
+      <div class="form-grid two"><label>Source<select id="routeSource"></select></label><label>Destination<select id="routeDestination"></select></label></div>
+      <label>Routing algorithm<select id="routeAlgorithm"><option value="dijkstra">Dijkstra (shortest latency)</option><option value="adaptive" selected>Adaptive (congestion-aware)</option><option value="bellman-ford">Bellman-Ford</option></select></label>
+      <button class="btn btn-primary full" id="findRouteBtn">Calculate best route</button>
+      <div class="route-result" id="routeResult"><span class="muted">Select source and destination, then calculate a route.</span></div>
+      <hr>
+      <div class="eyebrow">PACKET TRAFFIC</div><h2>Simulate packets</h2>
+      <div class="form-grid two"><label>Packet count<input type="number" id="packetCount" min="1" max="10000" value="100"></label><label>Packet size (KB)<input type="number" id="packetSize" min="0.1" max="10000" step="0.1" value="10"></label></div>
+      <button class="btn btn-primary full" id="simulateBtn">Run packet simulation</button>
+      <div id="simulationResult" class="simulation-result muted">Simulation metrics will appear here.</div>
+      <div class="button-row"><button class="btn btn-outline" id="compareBtn">Compare algorithms</button><a class="btn btn-outline" href="/api/export.csv">Export CSV</a></div>
+      <div id="compareResult"></div>
+    </aside>
+  </div>
+
+  <section class="panel">
+    <div class="panel-heading"><div><div class="eyebrow">TOPOLOGY MANAGEMENT</div><h2>Dynamic network configuration</h2></div></div>
+    <div class="management-grid">
+      <form id="addNodeForm" class="mini-form"><h3>Add node</h3><label>Node ID<input id="newNodeId" maxlength="12" placeholder="e.g. G" required></label><label>Display name<input id="newNodeLabel" placeholder="e.g. Research Center" required></label><label>Node type<select id="newNodeKind"><option>Router</option><option>Server</option><option>Gateway</option></select></label><button class="btn btn-primary full">Add node</button></form>
+      <form id="addLinkForm" class="mini-form"><h3>Add link</h3><div class="form-grid two"><label>Source<select id="newLinkSource"></select></label><label>Target<select id="newLinkTarget"></select></label></div><div class="form-grid two"><label>Latency (ms)<input id="newLinkLatency" type="number" min="0.1" step="0.1" value="5"></label><label>Bandwidth (Mbps)<input id="newLinkBandwidth" type="number" min="0.1" step="0.1" value="100"></label></div><button class="btn btn-primary full">Create link</button></form>
+      <div class="mini-form"><h3>Link condition control</h3><label>Select link<select id="conditionLink"></select></label><label>Congestion: <strong id="congestionValue">0%</strong><input type="range" id="congestionSlider" min="0" max="100" value="0"></label><label>Packet loss: <strong id="lossValue">0%</strong><input type="range" id="lossSlider" min="0" max="100" value="0"></label><button class="btn btn-primary full" id="saveConditionBtn">Apply conditions</button><p class="help">Use high congestion/loss to test adaptive routing and packet drops.</p></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading"><div><div class="eyebrow">PERFORMANCE ANALYSIS</div><h2>Latest packet simulation</h2></div><span class="muted">Saved runs</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Run time</th><th>Route</th><th>Algorithm</th><th>Sent</th><th>Delivered</th><th>Dropped</th><th>Avg delay</th><th>Throughput</th></tr></thead><tbody id="historyTable"></tbody></table></div>
+  </section>
+  <footer>Intelligent Network Routing Simulator · Educational project · Flask + NetworkX + SQLite</footer>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body></html>
